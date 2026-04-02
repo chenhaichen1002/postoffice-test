@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>郵便局 住所特定テスト</title>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDHM7DZddYSOlafGz4Et_u75D6R2-IH12A"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        #input-area { margin-bottom: 10px; }
+        input { width: 300px; padding: 8px; }
+        #result-info { 
+            background: #f0f0f0; padding: 10px; border-radius: 5px; 
+            margin-bottom: 10px; border: 1px solid #ccc;
+        }
+        #map { width: 100%; height: 500px; border-radius: 10px; }
+        b { color: #e60012; }
+    </style>
+</head>
+<body>
+
+    <h2>📍 郵便局 住所特定テスター</h2>
+    
+    <div id="input-area">
+        <input type="text" id="target-name" value="大阪北郵便局">
+        <button onclick="testGeocode()">住所を検索</button>
+    </div>
+
+    <div id="result-info">
+        <div>検索ワード: <span id="search-word">-</span></div>
+        <div>取得住所: <b><span id="formatted-address">未検索</span></b></div>
+        <div>座標: <span id="location-coords">-</span></div>
+    </div>
+
+    <div id="map"></div>
+
+    <script>
+        let map, marker;
+
+        function initMap() {
+            map = new google.maps.Map(document.getElementById('map'), {
+                zoom: 15,
+                center: {lat: 35.68, lng: 139.76}
+            });
+        }
+
+        async function testGeocode() {
+            const geocoder = new google.maps.Geocoder();
+            const address = document.getElementById('target-name').value;
+            
+            document.getElementById('search-word').innerText = address;
+
+            // コンポーネント制限なし・地域指定なしの「完全な生データ」で検索
+            geocoder.geocode({ address: address }, (results, status) => {
+                if (status === "OK") {
+                    const res = results[0];
+                    const loc = res.geometry.location;
+
+                    // 結果を表示
+                    document.getElementById('formatted-address').innerText = res.formatted_address;
+                    document.getElementById('location-coords').innerText = `Lat: ${loc.lat()}, Lng: ${loc.lng()}`;
+
+                    // マップを更新
+                    map.setCenter(loc);
+                    if (marker) marker.setMap(null);
+                    marker = new google.maps.Marker({
+                        map: map,
+                        position: loc,
+                        label: "A"
+                    });
+                } else {
+                    alert("検索失敗: " + status);
+                }
+            });
+        }
+
+        window.onload = initMap;
+    </script>
+</body>
+</html>
